@@ -11,11 +11,24 @@ use Carbon\Carbon;
 
 class ProdukAnggotaController extends Controller
 {
-    public function index()
+    
+    public function index(Request $request)
     {
-        $products = Product::with('thumbnail')->get();
+        // Ambil query category dari URL (misal ?category=umkm)
+        $category = $request->query('category');
+
+        // Query produk
+        $query = Product::with('thumbnail');
+
+        if ($category) {
+            $query->where('category', $category);
+        }
+
+        $products = $query->get();
+
         return view('products.index', compact('products'));
     }
+
     public function create()
     {
         return view('products.create');
@@ -28,6 +41,7 @@ class ProdukAnggotaController extends Controller
             'description' => 'nullable',
             'price' => 'required|numeric|min:250',
             'stock' => 'required|integer',
+            'category'=> 'required | in:pertanian,sarana,UMKM',
             'id_user' => 'required|exists:users,id_user',
             'images.*' => 'nullable|image',
         ]);
@@ -68,10 +82,10 @@ class ProdukAnggotaController extends Controller
             'description' => 'nullable',
             'price' => 'required|numeric',
             'stock' => 'required|integer',
+            'category'=> 'required | in:pertanian,sarana,UMKM',
             'id_user' => 'required|exists:users,id_user',
             'images.*' => 'image|mimes:jpg,jpeg,png|max:2048',
         ]);
-
         $product->update($validated);
 
         if ($request->hasFile('images')) {
@@ -85,28 +99,22 @@ class ProdukAnggotaController extends Controller
         }
         return redirect()->route('products.index')->with('success', 'Produk berhasil diperbarui');
     }
-    // Hapus produk (soft delete)
     public function destroy(Product $product)
     {
         $product->delete();
         return redirect()->route('products.index')->with('success', 'Produk dipindahkan ke Trash');
     }
-    // Halaman Trash
     public function trash()
     {
         $products = Product::onlyTrashed()->get();
         return view('products.trash', compact('products'));
     }
-
-    // Restore produk dari Trash
     public function restore($id_product)
     {
         $product = Product::onlyTrashed()->findOrFail($id_product);
         $product->restore();
         return redirect()->route('products.trash')->with('success', 'Produk berhasil dipulihkan');
     }
-
-    // Hapus permanen produk dari Trash
     public function forceDelete($id_product)
     {
         $product = Product::onlyTrashed()->findOrFail($id_product);
@@ -114,11 +122,9 @@ class ProdukAnggotaController extends Controller
         foreach ($product->images as $image) {
             Storage::disk('public')->delete($image->path); 
         }
-
         $product->forceDelete();
         return redirect()->route('products.trash')->with('success', 'Produk dihapus permanen');
     }
-
     public function autoDeleteOld()
     {
         $expired = Product::onlyTrashed()
@@ -130,20 +136,37 @@ class ProdukAnggotaController extends Controller
     }
 
 
+public function indexAnggota(Request $request)
+{
+    $selectedCategory = $request->query('category');
+    $userId = Auth::id();
 
+    // Produk semua anggota
+    $products = Product::with(['thumbnail', 'images'])
+        ->when($selectedCategory, function ($query, $selectedCategory) {
+            return $query->where('category', $selectedCategory);
+        })
+        ->get();
 
+    // Produk pribadi
+    $productSendiri = Product::with('thumbnail')
+        ->where('id_user', $userId)
+        ->when($selectedCategory, function ($query, $selectedCategory) {
+            return $query->where('category', $selectedCategory);
+        })
+        ->latest()
+        ->get();
 
+    // Kategori unik
+    $categories = ['pertanian', 'sarana', 'UMKM'];
 
-
-        // FUNCTION ANGGOTA
-
-    public function indexAnggota()
-    {
-        $products = Product::with('thumbnail')->get();
-        $userId = Auth::id();
-        $productSendiri = Product::with('thumbnail')->where('id_user', $userId)->latest()->get();
-        return view('layoutanggota.produkAnggota.produk-anggota', compact('products','productSendiri')); 
-    }
+    return view('layoutanggota.produkAnggota.produk-anggota', compact(
+        'products',
+        'productSendiri',
+        'categories',
+        'selectedCategory'
+    ));
+}
 
     public function indexAnggotaPribadi() 
     {

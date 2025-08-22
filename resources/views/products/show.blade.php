@@ -25,6 +25,11 @@
                     @if ($product->images->count())
                         @php $first = $product->images->first(); @endphp
                         <div class="w-full bg-gray-100 rounded-2xl overflow-hidden border border-gray-200 shadow-md">
+
+                            <span class="absolute top-3 left-3 bg-green-600 text-white text-xs font-semibold px-3 py-1 rounded-lg shadow">
+                                {{ ucfirst($product->category) }}
+                            </span>
+
                             <img id="mainImage" src="{{ asset('storage/' . $first->path) }}"
                                 alt="Gambar produk {{ $product->name }}"
                                 class="w-full h-96 md:h-[520px] object-cover transition duration-300" loading="lazy" />

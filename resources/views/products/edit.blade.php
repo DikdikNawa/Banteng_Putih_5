@@ -11,7 +11,7 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 
-<body class="bg-white min-h-screen flex flex-col">
+<body class="bg-gray-200 min-h-screen flex flex-col">
 
     {{-- Menu --}}
     @include('Layout.menu')
@@ -39,6 +39,23 @@
                 class="border p-2 w-full rounded" />
             <!-- Stok -->
             <input type="number" name="stock" value="{{ $product->stock }}" class="border p-2 w-full rounded" />
+
+            <!-- Pilih Kategori Produk -->
+<div>
+    <label for="category" class="block font-semibold mb-1">Kategori Produk</label>
+    <select id="category" name="category" required
+        class="border p-2 w-full rounded focus:ring focus:ring-green-300 @error('category') border-red-500 ring-1 ring-red-400 @enderror">
+        <option value="" disabled>-- Pilih Kategori --</option>
+        <option value="pertanian" {{ $product->category === 'pertanian' ? 'selected' : '' }}>Produk Pertanian</option>
+        <option value="sarana" {{ $product->category === 'sarana' ? 'selected' : '' }}>Sarana Pertanian</option>
+        <option value="UMKM" {{ $product->category === 'UMKM' ? 'selected' : '' }}>Produk UMKM</option>
+    </select>
+    @error('category')
+        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+    @enderror
+</div>
+
+
             <!-- Gambar Lama -->
             @if ($product->images->count())
                 <div class="flex flex-wrap gap-3">

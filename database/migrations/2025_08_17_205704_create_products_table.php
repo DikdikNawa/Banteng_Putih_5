@@ -14,19 +14,17 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->decimal('price', 12, 2);            
             $table->integer('stock'); 
+            $table->enum('category', ['pertanian', 'sarana', 'UMKM']);
             $table->unsignedBigInteger('thumbnail_id')->nullable(); 
             $table->string('id_user');
-
             $table->timestamps(); 
             $table->softDeletes('deleted_at'); 
 
-            // Foreign key constraint
             $table->foreign('id_user')->references('id_user')->on('users')->onDelete('cascade');
         });
     }
     public function down(): void
     {
-        // Drop foreign key dulu sebelum drop table
         Schema::table('products', function (Blueprint $table) {
             $table->dropForeign(['id_user']);
         });

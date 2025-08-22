@@ -45,7 +45,7 @@
     </style>
 </head>
 
-<body class="bg-gray-50 min-h-screen flex flex-col">
+<body class="bg-gray-200 min-h-screen flex flex-col">
 
     @include('Layout.menu')
 
@@ -107,6 +107,23 @@
                     <p class="mt-1 text-sm text-red-600 hidden" data-error-for="stock"></p>
                 </div>
             </div>
+
+<!-- Pilih Kategori Produk -->
+<div>
+    <label for="category" class="block font-semibold mb-1">Kategori Produk</label>
+    <select id="category" name="category" required
+        class="border p-2 w-full rounded focus:ring focus:ring-green-300 @error('category') border-red-500 ring-1 ring-red-400 @enderror">
+        <option value="" disabled {{ old('category') ? '' : 'selected' }}>-- Pilih Kategori --</option>
+        <option value="pertanian" {{ old('category') === 'pertanian' ? 'selected' : '' }}>Produk Pertanian</option>
+        <option value="sarana" {{ old('category') === 'sarana' ? 'selected' : '' }}>Sarana Pertanian</option>
+        <option value="UMKM" {{ old('category') === 'UMKM' ? 'selected' : '' }}>Produk UMKM</option>
+    </select>
+    @error('category')
+        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+    @enderror
+    <p class="mt-1 text-sm text-red-600 hidden" data-error-for="category"></p>
+</div>
+
 
             <div>
                 <label for="images" class="block font-semibold mb-1">Gambar Produk</label>
